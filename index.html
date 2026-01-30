@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Premium Hello World | Modern Web Experience</title>
-    <meta name="description" content="A stunning Hello World page built with modern front-end technologies featuring glassmorphism and dynamic animations.">
-    
+    <meta name="description"
+        content="A stunning Hello World page built with modern front-end technologies featuring glassmorphism and dynamic animations.">
+
     <!-- Google Fonts: Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,8 +82,13 @@
         }
 
         @keyframes move {
-            from { transform: translate(0, 0) scale(1); }
-            to { transform: translate(100px, 100px) scale(1.2); }
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(100px, 100px) scale(1.2);
+            }
         }
 
         /* Container & Glassmorphism */
@@ -172,12 +179,10 @@
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.2),
-                transparent
-            );
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.2),
+                    transparent);
             transition: 0.5s;
         }
 
@@ -213,23 +218,30 @@
             }
         }
 
-        .delay-1 { animation-delay: 0.2s; }
-        .delay-2 { animation-delay: 0.4s; }
+        .delay-1 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.4s;
+        }
 
         @media (max-width: 768px) {
             .container {
                 padding: 1.5rem;
                 margin: 1rem;
             }
+
             p {
                 font-size: 1rem;
             }
         }
     </style>
 </head>
+
 <body>
 
-    <div id="cursor"></div>
+    <canvas id="particleCanvas"></canvas>
 
     <div class="background">
         <div class="blob"></div>
@@ -237,72 +249,167 @@
         <div class="blob blob-3"></div>
     </div>
 
-    <main class="container">
-        <h1 class="reveal">HELLO<br>WORLD</h1>
-        <p class="reveal delay-1">
-            Experience the next generation of web design. <br>
-            A seamless blend of aesthetics and performance.
-        </p>
-        <button class="btn reveal delay-2" onclick="playAnimation()">Explore More</button>
+    <main class="container"
+        style="padding: 0; overflow: hidden; height: 60vh; width: 80vw; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <!-- Canvas will be positioned absolutely or handled via JS -->
     </main>
 
+    <div style="position: fixed; bottom: 2rem; text-align: center; width: 100%; z-index: 10; pointer-events: none;">
+        <p class="reveal delay-1" style="margin-bottom: 0;">Click anywhere to change colors • Move to interact</p>
+    </div>
+
     <script>
-        // Custom Cursor
-        const cursor = document.getElementById('cursor');
-        document.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 100 };
+        let textPoints = [];
+        let colorIndex = 0;
+
+        const colors = [
+            ['#6366f1', '#a855f7', '#ec4899'], // Indigo to Pink
+            ['#3b82f6', '#2dd4bf', '#10b981'], // Blue to Emerald
+            ['#f59e0b', '#ef4444', '#db2777'], // Amber to Rose
+            ['#ffffff', '#94a3b8', '#475569']  // White to Slate
+        ];
+
+        class Particle {
+            constructor(x, y) {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.destX = x;
+                this.destY = y;
+                this.size = Math.random() * 2 + 1;
+                this.vx = 0;
+                this.vy = 0;
+                this.accX = 0;
+                this.accY = 0;
+                this.friction = Math.random() * 0.05 + 0.94;
+                this.color = colors[colorIndex][Math.floor(Math.random() * 3)];
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+
+                let forceX = dx / distance;
+                let forceY = dy / distance;
+
+                if (distance < mouse.radius) {
+                    this.accX = forceX * 2; // Repel speed
+                    this.accY = forceY * 2;
+                    this.vx -= this.accX;
+                    this.vy -= this.accY;
+                } else {
+                    this.accX = (this.destX - this.x) / 500;
+                    this.accY = (this.destY - this.y) / 500;
+                    this.vx += this.accX;
+                    this.vy += this.accY;
+                }
+
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+        }
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            ctx.fillStyle = 'white';
+            ctx.font = '900 ' + (canvas.width > 768 ? '180px' : '80px') + ' Outfit';
+            ctx.textAlign = 'center';
+            ctx.fillText('HELLO', canvas.width / 2, canvas.height / 2 - 40);
+            ctx.fillText('WORLD', canvas.width / 2, canvas.height / 2 + 110);
+
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles = [];
+            for (let y = 0; y < canvas.height; y += 4) {
+                for (let x = 0; x < canvas.width; x += 4) {
+                    const alpha = data[((y * canvas.width + x) * 4) + 3];
+                    if (alpha > 128) {
+                        particles.push(new Particle(x, y));
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
         });
 
-        document.addEventListener('mousedown', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+        window.addEventListener('mousedown', () => {
+            mouse.radius = 200; // Explode more on click
+            colorIndex = (colorIndex + 1) % colors.length;
+            particles.forEach(p => {
+                p.color = colors[colorIndex][Math.floor(Math.random() * 3)];
+            });
         });
 
-        document.addEventListener('mouseup', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        window.addEventListener('mouseup', () => {
+            mouse.radius = 100;
         });
 
-        // Interactive Blobs
+        window.addEventListener('resize', () => {
+            init();
+        });
+
+        // Background motion parallax
         const blobs = document.querySelectorAll('.blob');
         document.addEventListener('mousemove', (e) => {
             const x = e.clientX / window.innerWidth;
             const y = e.clientY / window.innerHeight;
-            
             blobs.forEach((blob, index) => {
-                const shift = (index + 1) * 20;
+                const shift = (index + 1) * 30;
                 blob.style.transform = `translate(${x * shift}px, ${y * shift}px)`;
             });
         });
 
-        // Button Click Animation
-        function playAnimation() {
-            const container = document.querySelector('.container');
-            container.style.animation = 'shake 0.5s ease';
-            
-            // Simple confetti effect logic could go here
-            alert('Welcome to the Future! 🚀');
-            
-            setTimeout(() => {
-                container.style.animation = '';
-            }, 500);
-        }
-
-        // Floating animation for text
-        document.querySelector('h1').addEventListener('mouseenter', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(4)';
-        });
-
-        document.querySelector('h1').addEventListener('mouseleave', () => {
-            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
-        });
+        init();
+        animate();
     </script>
 
     <style>
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px) rotate(-1deg); }
-            75% { transform: translateX(5px) rotate(1deg); }
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px) rotate(-1deg);
+            }
+
+            75% {
+                transform: translateX(5px) rotate(1deg);
+            }
         }
     </style>
 </body>
+
 </html>
