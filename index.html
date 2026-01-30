@@ -236,65 +236,12 @@
                 font-size: 1rem;
             }
         }
-
-        /* HUD Styles */
-        #hud {
-            position: fixed;
-            top: 2rem;
-            right: 2rem;
-            z-index: 100;
-            text-align: right;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            padding: 1rem 1.5rem;
-            border-radius: 1rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-family: 'Outfit', sans-serif;
-            color: rgba(255, 255, 255, 0.8);
-            pointer-events: none;
-            animation: slideIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateX(50px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        .hud-label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--primary);
-            margin-bottom: 0.2rem;
-            font-weight: 900;
-        }
-
-        .hud-value {
-            font-size: 1.2rem;
-            font-weight: 400;
-            margin-bottom: 0.5rem;
-        }
     </style>
 </head>
 
 <body>
 
     <canvas id="particleCanvas"></canvas>
-
-    <div id="hud">
-        <div class="hud-label">Current Data</div>
-        <div id="hud-time" class="hud-value">--:--:--</div>
-        <div id="hud-date" class="hud-value">Loading...</div>
-        <div class="hud-label" style="color: var(--accent);">Location</div>
-        <div id="hud-location" class="hud-value">Seoul, KR</div>
-    </div>
 
     <div class="background">
         <div class="blob"></div>
@@ -444,19 +391,6 @@
 
         init();
         animate();
-
-        // HUD Update logic
-        function updateHUD() {
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('ko-KR', { hour12: false });
-            const dateStr = now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
-
-            document.getElementById('hud-time').textContent = timeStr;
-            document.getElementById('hud-date').textContent = dateStr;
-        }
-
-        setInterval(updateHUD, 1000);
-        updateHUD();
     </script>
 
     <style>
